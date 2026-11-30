@@ -127,7 +127,17 @@ class WebModel(Model):
             self.events.emit("model.stream.end", call_id=call_id)
 
 
-async def research_turn(run, provider_name, message, mode, *, events, timeout=None, live=True):
+async def research_turn(
+    run,
+    provider_name,
+    message,
+    mode,
+    *,
+    events,
+    timeout=None,
+    live=True,
+    settings_path=Path("configs/runtime.json"),
+):
     """在现有后台进程中执行核心 Agent，支持持久化、指导和取消。"""
     started_at = asyncio.get_running_loop().time()
     run = run.resolve()
@@ -141,7 +151,7 @@ async def research_turn(run, provider_name, message, mode, *, events, timeout=No
         try:
             await _research_turn(
                 run, provider_name, message, mode, events, timeout, skill_registry=skills,
-                started_at=started_at,
+                started_at=started_at, settings_path=settings_path,
             )
         finally:
             if skills is not None:
@@ -271,6 +281,7 @@ def create_runtime(run, folder, config, events):
 
 async def _research_turn(
     run, provider_name, message, mode, events, timeout, *, skill_registry, started_at,
+    settings_path=Path("configs/runtime.json"),
 ):
     """绑定当前数据版本和研究工具，将最终回复交给现有前端。"""
     folder = run / ".autoresearch"
@@ -284,7 +295,7 @@ async def _research_turn(
         and skill_registry.contains(saved.get("description", {}).get("skill_id", ""))
     ]
     provider = load_provider(provider_name)
-    settings = RuntimeSettings.load(Path("configs/runtime.json"))
+    settings = RuntimeSettings.load(settings_path)
     thinking = {"type": "enabled" if settings.thinking else "disabled"}
     if provider.api_style == "openai" and provider.model.lower().startswith("glm-"):
         thinking["clear_thinking"] = False
