@@ -432,7 +432,15 @@ class AgentRuntime:
             "merely because it is statistically non-significant or 'not obvious' — report it as a "
             "candidate; significance is judged upstream by the Router, not filtered here. tested MUST "
             "list the space you actually screened (steps/channels/families), so a 'no anomaly' "
-            "result is auditable. candidates may be [] but must be present explicitly."
+            "result is auditable. candidates may be [] but must be present explicitly.\n"
+            "Also include 'detection_power', 'symptom_vs_rootcause', 'falsifiers' (all required "
+            "keys). detection_power: state your method's sensitivity and blind spots — the "
+            "smallest effect / shortest or most transient signal you can reliably judge, and what "
+            "you cannot see; ANY exclusion or 'no anomaly' claim must be qualified against this "
+            "blind spot (write n/a with a reason only when truly not applicable). "
+            "symptom_vs_rootcause: distinguish the most salient anomaly (symptom) from the root "
+            "cause, and say where the root-cause evidence comes from beyond the symptom. "
+            "falsifiers: list the observable results that would overturn your conclusion."
         )
 
     def _pending(self, session: Session) -> list[dict]:

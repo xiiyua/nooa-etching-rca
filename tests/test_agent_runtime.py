@@ -30,7 +30,8 @@ def delivery(content="result", ids=("D1",), outcome="completed"):
     return json.dumps({"outcome": outcome, "summary": content, "deliverables": [
         {"id": identity, "status": "provided", "content": content, "artifact_refs": []}
         for identity in ids
-    ], "limitations": []})
+    ], "limitations": [], "candidates": [], "tested": [],
+        "detection_power": "n/a", "symptom_vs_rootcause": "n/a", "falsifiers": []})
 
 
 class FixtureModel:

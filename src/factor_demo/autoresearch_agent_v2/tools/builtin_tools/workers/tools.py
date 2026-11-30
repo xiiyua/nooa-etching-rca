@@ -66,6 +66,11 @@ class WorkerTools:
             "(with channel, when, method, effect_size, uncertainty, why_inconclusive) even if not "
             "statistically significant — never drop a lead as 'not obvious'; tested MUST list the "
             "space actually screened so a 'no anomaly' result is auditable. "
+            "Also include detection_power, symptom_vs_rootcause, falsifiers: detection_power states "
+            "your method's sensitivity/blind spots (smallest/shortest signal you can judge; any "
+            "exclusion must be qualified against this); symptom_vs_rootcause separates the salient "
+            "symptom from the root cause and says where root-cause evidence comes from; falsifiers "
+            "are the results that would overturn your conclusion. "
             "Use real workspace files for artifact_refs. Only the host binds assignment identities."
         )
 

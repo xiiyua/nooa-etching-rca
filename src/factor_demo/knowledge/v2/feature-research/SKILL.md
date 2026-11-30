@@ -48,14 +48,16 @@ Router 根据成果的重要性和不确定性，决定何时进行深入研究�
 
 初版交付与后续验证可以分阶段进行，重要结论的验证不应被省略。
 
-## 3b. 弱线索聚合（强制，不得丢弃）
+## 3b. 弱线索聚合与有效性判定（强制，不得丢弃）
 
-Worker 的交付里带 `candidates`（弱/不确定线索，含 channel/when/method/effect_size/uncertainty/why_inconclusive）与 `tested`（实际筛查空间）。这些是**必须消费**的一等信息，不是可有可无的备注。
+Worker 的交付里带 `candidates`（弱/不确定线索：channel/when/method/effect_size/uncertainty/why_inconclusive）、`tested`（实际筛查空间），以及有效性字段 `detection_power`（方法灵敏度/盲区）、`symptom_vs_rootcause`（症状与根因之分）、`falsifiers`（证伪条件）。这些都是**必须消费**的一等信息。
 
-- **收集必读 candidates**：每次 `CollectWorkerResult` 后，逐条读 `candidates`，**不得只看 summary**。Worker 写"无显著异常/除主通道外无其它异常"时，必须回到 `candidates` 和 `tested` 判断它是否真的覆盖过、是否把弱线索判负丢弃。
-- **跨 Worker 聚合升格**：把各 Worker 的 candidates 按通道/传感器族/时窗对齐；**多个 Worker 独立指向同一族、或同族多通道在同一时窗一致偏转**的弱线索，即使单个都不显著，也要**升格为根因候选**并优先验证。小样本（如 2/20）下不要用 p 值门槛，改用效应量 + 机制一致性 + 多源复现。
-- **"没有异常"不是结论**：只有当 Worker 的 `tested` 覆盖了相关空间、且 candidates 已被审视后，才允许判"未发现"。单个 Worker 的"不显著"不能直接作为全局结论。
-- **显著性只在 Router 判**：Worker 负责无损上报，Router 负责结合上下文判定；**禁止**在 Worker 侧按"不明显"过滤。发现候选被丢弃时，要求该 Worker 重新交付或换 Worker 复核。
+- **收集必读 candidates/有效性**：每次 `CollectWorkerResult` 后逐条读 `candidates`、`detection_power`、`symptom_vs_rootcause`，**不得只看 summary**。Worker 写"无显著异常/其余无异常"时，必须回到 `candidates` 和 `tested` 判断它是否真覆盖过、是否把弱线索判负丢弃。
+- **阴性必须对得上灵敏度**：任何"排除/未发现"都要核对 `detection_power`——若该负性所用方法看不到对应形态（如用整段均值/单点快照去看短瞬态、用小样本显著性去看弱效应），则该阴性**不成立**，不能据此排除。
+- **聚合升格**：把各 Worker 的 candidates 按维度/分组/时窗对齐；**多个 Worker 独立指向同一对象、或同一族在相同时窗一致偏转**的弱线索，即使单个都不显著，也**升格为根因候选**并优先验证。**不要**用 p 值/显著性门槛当"是否成立根因"的依据（小样本/弱信号下显著性天然不可达），改用**效应量 + 跨样本一致性 + 形态/时窗匹配 + 机制**。
+- **症状≠根因**：最显著的异常通常是**症状**；根因必须来自症状之外、且在形态/时窗/机制上与之自洽的证据。禁止把最响的通道直接当根因。
+- **"没有异常"不是结论**：只有当 `tested` 覆盖相关空间、candidates 与 `detection_power` 已审视后，才允许判"未发现"。单个 Worker 的"不显著"不能作为全局结论。
+- **显著性只在 Router 判**：Worker 负责无损上报，Router 负责判定；禁止在 Worker 侧按"不明显"过滤。发现候选被丢弃时，要求该 Worker 重新交付或换 Worker 复核。
 
 ## 4. 交付与持续迭代
 
