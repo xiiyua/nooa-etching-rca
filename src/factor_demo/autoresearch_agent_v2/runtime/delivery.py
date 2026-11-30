@@ -16,6 +16,30 @@ class Deliverable(BaseModel):
     artifact_refs: list[str]
 
 
+class Candidate(BaseModel):
+    """Worker 上报的一条弱/不确定线索，与"显著性/完成度"解耦。
+
+    这类线索通常(统计上)不显著，但仍可能是真实根因，按契约必须无损交给 Router，
+    由 Router 结合多 Worker 互证、机制与效应量来判断，而不是在 Worker 侧丢弃。
+    """
+
+    model_config = ConfigDict(extra="allow", str_strip_whitespace=True)
+    finding: str = Field(min_length=1)
+    """观察到的现象一句话描述。"""
+    channel: str = ""
+    """涉及通道/通道族/范围（如 chamber_temp_z*, emissivity_*）。"""
+    when: str = ""
+    """时窗/工步/位置（如 step6 16-18.5s）。"""
+    method: str = ""
+    """用什么检测/统计方法发现。"""
+    effect_size: str = ""
+    """效应量或量级（尽量带单位，如 +2.5 degC、Cohen d=-3.1）。"""
+    uncertainty: str = ""
+    """不确定度/为何不足以定论（如 n=2、Bonferroni 后不显著）。"""
+    why_inconclusive: str = ""
+    """为何判为弱线索（但仍上报）。"""
+
+
 class WorkerResult(BaseModel):
     """执行终止结果，不代表证据已经验收。"""
 
@@ -24,6 +48,10 @@ class WorkerResult(BaseModel):
     summary: str = Field(min_length=1)
     deliverables: list[Deliverable]
     limitations: list[str]
+    candidates: list[Candidate] = Field(default_factory=list)
+    """弱/不确定线索清单（可与 outcome 无关）；必须上报，不允许以"不显著"为由丢弃。"""
+    tested: list[str] = Field(default_factory=list)
+    """实际筛查过的空间/维度（覆盖集）；用于让"无异常/negative"可审计。"""
 
 
 def validate_delivery(content: str, assignment: dict, workdir: Path) -> dict:

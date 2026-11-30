@@ -425,7 +425,14 @@ class AgentRuntime:
             "and limitations. Every assigned ID must appear exactly once. Each deliverable has "
             "id, status (provided or unavailable), content, and artifact_refs (real workspace files). "
             "outcome is completed, failed, blocked, or cancelled. completed requires every item "
-            "provided. Keep the record under 12000 UTF-8 bytes; put long content in artifacts."
+            "provided. Keep the record under 12000 UTF-8 bytes; put long content in artifacts.\n"
+            "ALSO include 'candidates' and 'tested' (both required keys). candidates MUST list every "
+            "weak/uncertain lead you found (top-K per dimension), each as an object with channel, "
+            "when, method, effect_size (with unit), uncertainty, why_inconclusive. Do NOT drop a lead "
+            "merely because it is statistically non-significant or 'not obvious' — report it as a "
+            "candidate; significance is judged upstream by the Router, not filtered here. tested MUST "
+            "list the space you actually screened (steps/channels/families), so a 'no anomaly' "
+            "result is auditable. candidates may be [] but must be present explicitly."
         )
 
     def _pending(self, session: Session) -> list[dict]:

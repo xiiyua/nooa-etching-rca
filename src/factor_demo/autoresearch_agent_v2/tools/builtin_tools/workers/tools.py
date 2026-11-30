@@ -62,6 +62,10 @@ class WorkerTools:
             "and limitations. Include each assigned ID once; deliverables contain id, status "
             "(provided or unavailable), content and artifact_refs. outcome is completed, failed, "
             "blocked or cancelled; completed requires all items provided. "
+            "Also include candidates and tested: candidates MUST enumerate every weak/uncertain lead "
+            "(with channel, when, method, effect_size, uncertainty, why_inconclusive) even if not "
+            "statistically significant — never drop a lead as 'not obvious'; tested MUST list the "
+            "space actually screened so a 'no anomaly' result is auditable. "
             "Use real workspace files for artifact_refs. Only the host binds assignment identities."
         )
 
