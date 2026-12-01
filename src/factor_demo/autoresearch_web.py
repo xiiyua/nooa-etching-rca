@@ -322,7 +322,10 @@ async def _research_turn(
     session = Session(
         model, state, tool_registry=registry, allow_tools=allowed,
         time_budget_config=TimeBudgetConfig(
-            seconds=settings.router_time_budget, tokens=settings.router_token_budget,
+            # 提醒预算对齐"实际生效的死线"（与 asyncio.timeout_at 用同一个值），
+            # 否则提示预算（如 40 分钟）会早于真实死线（如 4 小时）早早打满、其后不再提醒。
+            seconds=settings.task_timeout if timeout is None else timeout,
+            tokens=settings.router_token_budget,
         ),
         history_config=HistoryConfig(
             context_window_tokens=settings.input_budget,
