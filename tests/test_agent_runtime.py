@@ -31,7 +31,7 @@ def delivery(content="result", ids=("D1",), outcome="completed"):
         {"id": identity, "status": "provided", "content": content, "artifact_refs": []}
         for identity in ids
     ], "limitations": [], "candidates": [], "tested": [],
-        "detection_power": "n/a", "symptom_vs_rootcause": "n/a", "falsifiers": []})
+        "validity_note": "n/a"})
 
 
 class FixtureModel:
