@@ -11,6 +11,21 @@ PREVIEW_CHARS = 500
 TRUNCATION_MARKER = "\n... [truncated] ...\n"
 
 
+def _pretty_if_json(content: str) -> str:
+    """可解析为 JSON 时缩进重排，使长结果能按行分页读取；否则原样返回。
+
+    结构化工具结果（如 Worker 交付）常被序列化成单行 JSON，整行可能超过
+    read_file 的单行读取上限而无法阅读。落盘时改用缩进多行写出：数据等价
+    （json.loads 后仍相同），但每行变短，可逐行 offset/limit 读取。非 JSON
+    文本（脚本 stdout 等）保持原字节，避免破坏精确内容。
+    """
+    try:
+        parsed = json.loads(content)
+    except (ValueError, TypeError):
+        return content
+    return json.dumps(parsed, ensure_ascii=False, indent=2)
+
+
 def _save_large_result(content: str, output_dir: Path, workspace_root: Path | None) -> Path:
     """通过目录描述符逐级拒绝符号链接，再独占创建结果文件。"""
     target = Path(os.path.abspath(output_dir))
@@ -38,7 +53,7 @@ def _save_large_result(content: str, output_dir: Path, workspace_root: Path | No
             dir_fd=directory_fd,
         )
         with os.fdopen(file_fd, "w", encoding="utf-8", newline="") as output:
-            output.write(content)
+            output.write(_pretty_if_json(content))
         return canonical_root / relative / name
     finally:
         os.close(directory_fd)
@@ -58,7 +73,8 @@ def protect_tool_result(
     Returns:
         不超过 20 KiB 时返回原始字符串或 JSON 字符串。超过时返回 JSON，包含
         truncated、original_size_bytes、preview 和 file_path；preview 共 500 个
-        Unicode 字符，含中间截断标记，file_path 为完整 UTF-8 文本文件的绝对路径。
+        Unicode 字符，含中间截断标记。file_path 为完整内容的绝对路径：内容可解析为
+        JSON 时以缩进多行保存（便于 read_file 分页读取），否则按原字节保存。
         文件持续保留，由工作目录的生命周期管理逻辑负责清理。
 
     Raises:
