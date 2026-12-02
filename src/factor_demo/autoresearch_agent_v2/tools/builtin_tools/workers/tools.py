@@ -65,12 +65,10 @@ class WorkerTools:
             "file you reference in artifact_refs, don't paste it into content. Keep the record compact "
             "(a record over ~20 KiB is saved to a file the Router must re-read). outcome is completed, "
             "failed, blocked or cancelled; completed requires all items provided. "
-            "Also include candidates and tested (both required). candidates: every weak/uncertain "
-            "lead as a compact object {scope, evidence, why_uncertain} — scope=object/family/channel, "
-            "evidence=one line (time window + value/effect size + method), why_uncertain=why weak yet "
-            "worth reporting; never drop a lead as 'not obvious'. tested: briefly list the space you "
-            "screened so a 'no anomaly' result is auditable. You may add a short optional "
-            "validity_note about method blind spots or symptom-vs-rootcause. "
+            "Optional, only when the task is investigative/analytical (skip otherwise): candidates — "
+            "weak/uncertain leads you considered but couldn't conclude, each a compact "
+            "{scope, evidence, why_uncertain}; tested — the space you screened. A short optional "
+            "validity_note about method blind spots is also allowed. "
             "Use real workspace files for artifact_refs. Only the host binds assignment identities."
         )
 

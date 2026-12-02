@@ -1,6 +1,5 @@
 """验证 Worker 交付清单、状态与实际产物引用。"""
 
-import json
 from pathlib import Path
 from typing import Literal
 
@@ -20,9 +19,9 @@ class Deliverable(BaseModel):
 class Candidate(BaseModel):
     """一条弱/不确定线索，与"显著性/完成度"解耦。
 
-    这类线索通常(统计上)不显著，但仍可能是真实根因，按契约必须无损交给 Router，
-    由 Router 结合多 Worker 互证、机制与效应量判断，而不是在 Worker 侧丢弃。
-    只保留 3 个紧凑键，避免自由文本膨胀；未知字段保留，容忍字符串等宽松形态。
+    这类线索通常(统计上)不显著，但仍可能是真实根因；调查/研究任务中由任务指引要求
+    无损交给 Router，由 Router 结合多 Worker 互证、机制与效应量判断，而不是在 Worker
+    侧丢弃。通用任务可留空。只保留 3 个紧凑键，避免自由文本膨胀；未知字段保留。
     """
 
     model_config = ConfigDict(extra="allow", str_strip_whitespace=True)
@@ -53,10 +52,10 @@ class WorkerResult(BaseModel):
     deliverables: list[Deliverable]
     limitations: list[str]
     candidates: list[Candidate] | list[object] = Field(default_factory=list)
-    """弱/不确定线索清单（每条 scope/evidence/why_uncertain）；必须上报，不允许以
-    "不显著"为由丢弃。容忍字符串或任意对象，尽量无损保存。"""
+    """可选的弱/不确定线索清单（每条 scope/evidence/why_uncertain）。调查/研究类任务
+    由任务指引要求填充；通用任务可留空。容忍字符串或任意对象，尽量无损保存。"""
     tested: list[object] = Field(default_factory=list)
-    """实际筛查过的空间/维度（简短覆盖集）；用于让"无异常/negative"可审计。"""
+    """可选：实际筛查过的空间/维度（简短覆盖集），让"无异常/negative"可审计。"""
     validity_note: str = ""
     """可选短注（一两句）：方法灵敏度/盲区，或症状与根因之分。不是必填长文。"""
 
@@ -66,17 +65,8 @@ def validate_delivery(content: str, assignment: dict, workdir: Path) -> dict:
     if len(content.encode()) > 32_000:
         raise ValueError("交付记录超过 32000 字节；更长的内容请保存到产物并引用")
     result = WorkerResult.model_validate_json(content)
-    # 结构强制：candidates 与 tested 必须显式出现（可为空），促使 Worker 主动上报弱
-    # 线索与筛查覆盖，而不是靠模型自觉或事后文本审计。
-    required = {"candidates", "tested"}
-    present = set(json.loads(content))
-    missing = sorted(required - present)
-    if missing:
-        raise ValueError(
-            "交付缺少必需字段，请显式补充（可为空但要写出）："
-            + "、".join(missing)
-            + "。candidates 每条含 scope/evidence/why_uncertain；tested 写明筛查覆盖空间。"
-        )
+    # candidates/tested/validity_note 均为可选字段（调查/研究任务由任务指引要求填充），
+    # 通用交付不强求，避免给非调查任务增加无谓负担或交付失败面。
     expected = {item["id"] for item in assignment["deliver_list"]}
     actual = [item.id for item in result.deliverables]
     if len(actual) != len(expected) or set(actual) != expected:

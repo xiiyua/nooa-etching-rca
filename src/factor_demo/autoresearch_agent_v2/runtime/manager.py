@@ -430,15 +430,10 @@ class AgentRuntime:
             "it in artifact_refs, do not paste it into content. Keep the whole record compact "
             "(well under 32000 UTF-8 bytes; a record over ~20 KiB is saved to a file the caller "
             "must re-read), and put long content in artifacts.\n"
-            "ALSO include 'candidates' and 'tested' (both required keys, may be [] but must be "
-            "present). candidates lists every weak/uncertain lead you found (top-K), each a compact "
-            "object {scope, evidence, why_uncertain}: scope=object/family/channel, evidence=one line "
-            "with time window + value/effect size(+unit) + method, why_uncertain=why it is weak yet "
-            "still worth reporting. Do NOT drop a lead merely because it is statistically "
-            "non-significant or 'not obvious' — report it; significance is judged upstream. tested "
-            "briefly lists the space you screened so a 'no anomaly' result is auditable. Optionally "
-            "add a short 'validity_note' (one or two sentences) on your method's blind spots or on "
-            "symptom-vs-rootcause."
+            "Optional, only for investigative/analytical tasks (skip otherwise): 'candidates' — "
+            "weak/uncertain leads you considered but couldn't conclude, each {scope, evidence, "
+            "why_uncertain}; 'tested' — the space you screened. A short optional 'validity_note' "
+            "about method blind spots is also allowed."
         )
 
     def _pending(self, session: Session) -> list[dict]:
